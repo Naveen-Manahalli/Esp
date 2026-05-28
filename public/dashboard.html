@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Smart Vision Doorbell Dashboard - Live camera feed, captures, and real-time notifications">
+  <title>Smart Vision Doorbell — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dashboard-body">
+  <!-- Aurora Background -->
+  <div class="aurora-bg"></div>
+
+  <!-- Toast notification container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
+          <rect width="40" height="40" rx="12" fill="url(#sLogoGrad)"/>
+          <circle cx="20" cy="16" r="6" stroke="white" stroke-width="2" fill="none"/>
+          <path d="M12 28c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <circle cx="30" cy="10" r="4" fill="#4ade80" stroke="white" stroke-width="1.5"/>
+          <defs>
+            <linearGradient id="sLogoGrad" x1="0" y1="0" x2="40" y2="40">
+              <stop stop-color="#6366f1"/>
+              <stop offset="1" stop-color="#8b5cf6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span>Smart Vision</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-section="live" onclick="switchSection('live', this)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/>
+        </svg>
+        <span>Live Feed</span>
+      </a>
+      <a href="#" class="nav-item" data-section="captures" onclick="switchSection('captures', this)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
+        </svg>
+        <span>Captures</span>
+      </a>
+      <a href="#" class="nav-item" data-section="notifications" onclick="switchSection('notifications', this)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span>Notifications</span>
+        <span class="nav-badge" id="navBadge" style="display:none;">0</span>
+      </a>
+      <a href="#" class="nav-item" data-section="settings" onclick="switchSection('settings', this)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+        <span>Settings</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <div class="user-details">
+          <span class="user-name" id="userName">User</span>
+          <span class="user-email" id="userEmail">user@gmail.com</span>
+        </div>
+      </div>
+      <button class="btn-logout" id="logoutBtn" onclick="logout()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Header -->
+    <header class="main-header">
+      <button class="menu-toggle" onclick="toggleSidebar()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+      <div class="header-info">
+        <h1 id="sectionTitle">Live Feed</h1>
+        <span class="header-time" id="headerTime"></span>
+      </div>
+      <div class="header-actions">
+        <button class="btn-icon notification-btn" onclick="switchSection('notifications', document.querySelector('[data-section=notifications]'))">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span class="header-badge" id="headerBadge" style="display:none;">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Section: Live Feed -->
+    <section class="section active" id="sectionLive">
+      <div class="live-container">
+        <div class="live-feed-card">
+          <div class="feed-header">
+            <div class="feed-status">
+              <span class="status-dot" id="streamStatus"></span>
+              <span id="streamStatusText">Connecting...</span>
+            </div>
+            <div class="feed-actions">
+              <button class="btn-sm btn-capture" onclick="manualCapture()" id="captureBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+                <span>Capture</span>
+              </button>
+            </div>
+          </div>
+          <div class="feed-viewport" id="feedViewport">
+            <img id="streamImg" class="stream-image" alt="ESP32-CAM Live Feed">
+            <div class="feed-overlay" id="feedOverlay">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/>
+              </svg>
+              <p>Waiting for ESP32-CAM connection...</p>
+              <span class="feed-hint">Configure your ESP32-CAM IP in Settings</span>
+            </div>
+          </div>
+          <div class="feed-footer">
+            <span class="feed-label">ESP32-CAM</span>
+            <span class="feed-timestamp" id="feedTimestamp"></span>
+          </div>
+        </div>
+
+        <div class="live-stats">
+          <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="totalCaptures">0</span>
+              <span class="stat-label">Total Captures</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b, #f97316);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="unreadNotifs">0</span>
+              <span class="stat-label">Unread Alerts</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="lastActivity">—</span>
+              <span class="stat-label">Last Activity</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Captures -->
+    <section class="section" id="sectionCaptures">
+      <div class="section-header">
+        <h2>Captured Images</h2>
+        <span class="section-count" id="captureCount">0 images</span>
+      </div>
+      <div class="captures-grid" id="capturesGrid">
+        <div class="empty-state" id="capturesEmpty">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
+          </svg>
+          <p>No captures yet</p>
+          <span>Images will appear here when the doorbell is pressed</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Notifications -->
+    <section class="section" id="sectionNotifications">
+      <div class="section-header">
+        <h2>Notifications</h2>
+        <button class="btn-sm" onclick="markAllRead()" id="markAllReadBtn">Mark all read</button>
+      </div>
+      <div class="notifications-list" id="notificationsList">
+        <div class="empty-state" id="notifsEmpty">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <p>No notifications</p>
+          <span>You'll receive alerts when the doorbell is pressed</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Settings -->
+    <section class="section" id="sectionSettings">
+      <div class="settings-container">
+        <div class="settings-card">
+          <h3>ESP32-CAM Configuration</h3>
+          <p class="settings-desc">Enter the IP address of your ESP32-CAM module on your local network.</p>
+          <div class="form-group">
+            <label for="esp32Ip">ESP32-CAM IP Address</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="2" width="20" height="20" rx="2"/><path d="M7 7h10M7 12h10M7 17h6"/>
+              </svg>
+              <input type="text" id="esp32Ip" placeholder="192.168.1.100">
+            </div>
+          </div>
+          <button class="btn-primary btn-sm" onclick="saveEsp32Config()" id="saveConfigBtn">
+            <span>Save & Connect</span>
+          </button>
+        </div>
+
+        <div class="settings-card">
+          <h3>Stream Info</h3>
+          <p class="settings-desc">Make sure your ESP32-CAM is running the CameraWebServer sketch with the following endpoints:</p>
+          <div class="code-block">
+            <code>Stream URL: http://&lt;ESP32_IP&gt;:81/stream</code><br>
+            <code>Capture URL: http://&lt;ESP32_IP&gt;/capture</code><br>
+            <code>Upload to Server: POST http://&lt;SERVER_IP&gt;:3000/api/capture</code>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h3>Account</h3>
+          <div class="settings-row">
+            <span>Email</span>
+            <span class="settings-value" id="settingsEmail">—</span>
+          </div>
+          <div class="settings-row">
+            <span>Name</span>
+            <span class="settings-value" id="settingsName">—</span>
+          </div>
+          <button class="btn-danger btn-sm" onclick="logout()">
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Image Modal -->
+  <div class="modal-overlay" id="imageModal" onclick="closeModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+      <img id="modalImage" src="" alt="Captured image">
+      <div class="modal-info">
+        <span id="modalTimestamp"></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
