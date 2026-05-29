@@ -32,16 +32,21 @@ a:hover { color: #a5b4fc; }
 button { cursor: pointer; font-family: var(--font); }
 input { font-family: var(--font); }
 
-/* ===== AURORA BACKGROUND (GPU-optimized) =====
-   Uses a pre-blurred gradient on a single layer with transform-based animation
-   instead of background-position animation + blur filter + mix-blend-difference.
-   This runs entirely on the compositor thread. */
-@keyframes auroraShift {
-  0%   { transform: translate3d(0, 0, 0) scale(1.1); }
-  25%  { transform: translate3d(-5%, 3%, 0) scale(1.15); }
-  50%  { transform: translate3d(3%, -2%, 0) scale(1.1); }
-  75%  { transform: translate3d(-3%, -4%, 0) scale(1.12); }
-  100% { transform: translate3d(0, 0, 0) scale(1.1); }
+/* ===== AURORA BACKGROUND — Aceternity UI faithful translation ===== */
+:root {
+  --aurora-white: rgba(255,255,255,1);
+  --aurora-black: rgba(0,0,0,1);
+  --aurora-transparent: rgba(0,0,0,0);
+  --aurora-blue-500: #3b82f6;
+  --aurora-indigo-300: #a5b4fc;
+  --aurora-blue-300: #93c5fd;
+  --aurora-violet-200: #ddd6fe;
+  --aurora-blue-400: #60a5fa;
+}
+
+@keyframes aurora {
+  from { background-position: 50% 50%, 50% 50%; }
+  to   { background-position: 350% 50%, 350% 50%; }
 }
 
 .aurora-bg {
@@ -50,42 +55,92 @@ input { font-family: var(--font); }
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
+  background: #050508;
 }
 
+/* Primary aurora layer — matches the React component exactly */
 .aurora-bg::before {
   content: "";
   position: absolute;
-  inset: -40%;
-  background:
-    radial-gradient(ellipse at 20% 50%, rgba(99,102,241,0.35) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 20%, rgba(139,92,246,0.3) 0%, transparent 50%),
-    radial-gradient(ellipse at 60% 80%, rgba(59,130,246,0.25) 0%, transparent 50%),
-    radial-gradient(ellipse at 40% 30%, rgba(165,180,252,0.2) 0%, transparent 45%);
-  animation: auroraShift 20s ease-in-out infinite;
+  inset: -10px;
+  opacity: 0.5;
   will-change: transform;
+  background-image:
+    repeating-linear-gradient(
+      100deg,
+      var(--aurora-black)   0%,
+      var(--aurora-black)   7%,
+      var(--aurora-transparent) 10%,
+      var(--aurora-transparent) 12%,
+      var(--aurora-black)   16%
+    ),
+    repeating-linear-gradient(
+      100deg,
+      var(--aurora-blue-500)   10%,
+      var(--aurora-indigo-300) 15%,
+      var(--aurora-blue-300)   20%,
+      var(--aurora-violet-200) 25%,
+      var(--aurora-blue-400)   30%
+    );
+  background-size: 300% 200%, 200% 100%;
+  background-position: 50% 50%, 50% 50%;
+  filter: blur(10px);
+  animation: aurora 60s linear infinite;
+  mask-image: radial-gradient(ellipse at 100% 0%, black 10%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at 100% 0%, black 10%, transparent 70%);
 }
 
-/* After layer — offset timing for depth illusion */
+/* Blend-difference after layer for the shimmer */
 .aurora-bg::after {
   content: "";
   position: absolute;
-  inset: -30%;
-  background:
-    radial-gradient(ellipse at 70% 60%, rgba(96,165,250,0.2) 0%, transparent 50%),
-    radial-gradient(ellipse at 30% 70%, rgba(221,214,254,0.15) 0%, transparent 45%);
-  animation: auroraShift 25s ease-in-out infinite reverse;
+  inset: -10px;
+  opacity: 0.5;
   will-change: transform;
+  background-image:
+    repeating-linear-gradient(
+      100deg,
+      var(--aurora-black)   0%,
+      var(--aurora-black)   7%,
+      var(--aurora-transparent) 10%,
+      var(--aurora-transparent) 12%,
+      var(--aurora-black)   16%
+    ),
+    repeating-linear-gradient(
+      100deg,
+      var(--aurora-blue-500)   10%,
+      var(--aurora-indigo-300) 15%,
+      var(--aurora-blue-300)   20%,
+      var(--aurora-violet-200) 25%,
+      var(--aurora-blue-400)   30%
+    );
+  background-size: 200% 100%, 100% 100%;
+  background-attachment: fixed;
+  background-position: 50% 50%, 50% 50%;
+  filter: blur(10px);
+  mix-blend-mode: difference;
+  animation: aurora 60s linear infinite;
+  animation-delay: -30s;
 }
 
-/* Auth page — brighter aurora */
-.auth-body { min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; background: #050508; }
-.auth-body .aurora-bg::before { opacity: 0.9; }
-.auth-body .aurora-bg::after { opacity: 0.7; }
+/* Auth page */
+.auth-body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  background: #09090f;
+}
 
-/* Dashboard — subtler aurora */
-.dashboard-body { display: flex; min-height: 100vh; position: relative; background: #050508; }
-.dashboard-body .aurora-bg::before { opacity: 0.5; }
-.dashboard-body .aurora-bg::after { opacity: 0.35; }
+/* Dashboard */
+.dashboard-body {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+  background: #09090f;
+}
 
 .auth-container { position: relative; z-index: 1; width: 100%; max-width: 420px; padding: 20px; }
 .auth-card { background: rgba(20,20,35,0.82); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 40px 32px; box-shadow: 0 8px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.04); }
